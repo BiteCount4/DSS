@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calori Tracker - Your Health Companion</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #2d5016;
+            --primary-light: #3d6b1f;
+            --accent-pink: #ff69b4;
+            --accent-pink-soft: #ffb6c1;
+            --accent-pink-lighter: #ffc0cb;
+            --bg-light: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loading-leaf {
+            width: 100px;
+            height: 100px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Logo Daun Tergigit */
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .leaf-logo {
+            width: 40px;
+            height: 40px;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-card h2 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .auth-card p {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-pink-soft) 100%);
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-pink-soft) 0%, var(--accent-pink) 100%);
+            transform: translateY(-2px);
+        }
+
+        .link-primary {
+            color: var(--accent-pink);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link-primary:hover {
+            color: var(--primary-dark);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .welcome-text h3 {
+            color: var(--primary-dark);
+            margin: 0;
+        }
+
+        .welcome-text p {
+            color: #666;
+            margin: 0;
+        }
+
+        .btn-logout {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .card-custom {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-custom h4 {
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-pink-soft) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .food-item {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .food-item:hover {
+            background: var(--accent-pink-lighter);
+            transform: translateX(5px);
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .food-details {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .food-calories {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-pink);
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.2);
+        }
+
+        .total-calories {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .total-calories h3 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        .total-calories p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .meal-plan-result {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: var(--primary-dark);
+            font-weight: bold;
+        }
+
+        .exercise-card {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .exercise-card:hover {
+            background: var(--accent-pink-lighter);
+            transform: translateX(5px);
+        }
+
+        .exercise-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-pink-soft) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .exercise-info h5 {
+            margin: 0;
+            color: var(--primary-dark);
+        }
+
+        .exercise-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+
+            .dashboard-header {
+                text-align: center;
+            }
+
+            .card-custom {
+                padding: 20px;
+            }
+
+            .total-calories h3 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <svg class="loading-leaf" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 10 Q70 30 70 50 Q70 70 50 90 Q30 70 30 50 Q30 30 50 10 Z M55 30 Q60 35 60 45 L70 50" 
+                  fill="#90EE90" stroke="#2d5016" stroke-width="2"/>
+            <circle cx="60" cy="40" r="8" fill="#2d5016" opacity="0.3"/>
+        </svg>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="auth-container" style="display: none;">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <svg class="leaf-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 10 Q70 30 70 50 Q70 70 50 90 Q30 70 30 50 Q30 30 50 10 Z M55 30 Q60 35 60 45 L70 50" 
+                          fill="#90EE90" stroke="#2d5016" stroke-width="2"/>
+                    <circle cx="60" cy="40" r="8" fill="#2d5016" opacity="0.3"/>
+                </svg>
+            </div>
+            <h2>Selamat Datang Kembali!</h2>
+            <p>Login untuk melanjutkan tracking kalori Anda</p>
+            <div id="loginAlert"></div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Ingat Saya</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+                <div class="text-center">
+                    <a href="#" class="link-primary" onclick="showForgotPassword()">Lupa Password?</a>
+                    <span class="mx-2">•</span>
+                    <a href="#" class="link-primary" onclick="showRegister()">Daftar Sekarang</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="auth-container" style="display: none;">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <svg class="leaf-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 10 Q70 30 70 50 Q70 70 50 90 Q30 70 30 50 Q30 30 50 10 Z M55 30 Q60 35 60 45 L70 50" 
+                          fill="#90EE90" stroke="#2d5016" stroke-width="2"/>
+                    <circle cx="60" cy="40" r="8" fill="#2d5016" opacity="0.3"/>
+                </svg>
+            </div>
+            <h2>Buat Akun Baru</h2>
+            <p>Mulai perjalanan hidup sehat Anda</p>
+            <div id="registerAlert"></div>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" class="form-control" id="registerName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="registerEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password (min. 6 karakter)</label>
+                    <input type="password" class="form-control" id="registerPassword" required minlength="6">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Konfirmasi Password</label>
+                    <input type="password" class="form-control" id="registerConfirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">Daftar</button>
+                <div class="text-center">
+                    <span>Sudah punya akun? </span>
+                    <a href="#" class="link-primary" onclick="showLogin()">Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Page -->
+    <div id="forgotPasswordPage" class="auth-container" style="display: none;">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <svg class="leaf-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 10 Q70 30 70 50 Q70 70 50 90 Q30 70 30 50 Q30 30 50 10 Z M55 30 Q60 35 60 45 L70 50" 
+                          fill="#90EE90" stroke="#2d5016" stroke-width="2"/>
+                    <circle cx="60" cy="40" r="8" fill="#2d5016" opacity="0.3"/>
+                </svg>
+            </div>
+            <h2>Lupa Password?</h2>
+            <p>Masukkan email Anda untuk reset password</p>
+            <div id="forgotAlert"></div>
+            <form id="forgotPasswordForm">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="forgotEmail" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">Reset Password</button>
+                <div class="text-center">
+                    <a href="#" class="link-primary" onclick="showLogin()">Kembali ke Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard" style="display: none;">
+        <div class="container-fluid">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="d-flex align-items-center gap-3">
+                    <svg class="leaf-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 10 Q70 30 70 50 Q70 70 50 90 Q30 70 30 50 Q30 30 50 10 Z M55 30 Q60 35 60 45 L70 50" 
+                              fill="#90EE90" stroke="#2d5016" stroke-width="2"/>
+                        <circle cx="60" cy="40" r="8" fill="#2d5016" opacity="0.3"/>
+                    </svg>
+                    <div class="welcome-text">
+                        <h3>Halo, <span id="userName"></span>! 👋</h3>
+                        <p id="currentDate"></p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+
+            <div class="row">
+                <!-- Calori Tracker -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card-custom">
+                        <h4>
+                            <div class="icon-circle">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            Calori Tracker
+                        </h4>
+                        <form id="foodForm" class="mb-4">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Pilih Makanan/Minuman</label>
+                                    <select class="form-select" id="foodSelect" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option value="nasi-130">Nasi Putih (130 kal/100g)</option>
+                                        <option value="dada-ayam-165">Dada Ayam (165 kal/100g)</option>
+                                        <option value="telur-155">Telur (155 kal/100g)</option>
+                                        <option value="susu-61">Susu (61 kal/100ml)</option>
+                                        <option value="roti-265">Roti (265 kal/100g)</option>
+                                        <option value="pisang-89">Pisang (89 kal/100g)</option>
+                                        <option value="apel-52">Apel (52 kal/100g)</option>
+                                        <option value="kentang-77">Kentang (77 kal/100g)</option>
+                                        <option value="tempe-193">Tempe (193 kal/100g)</option>
+                                        <option value="tahu-76">Tahu (76 kal/100g)</option>
+                                        <option value="ikan-206">Ikan (206 kal/100g)</option>
+                                        <option value="daging-sapi-250">Daging Sapi (250 kal/100g)</option>
+                                        <option value="sayuran-25">Sayuran (25 kal/100g)</option>
+                                        <option value="mie-138">Mie (138 kal/100g)</option>
+                                        <option value="keju-402">Keju (402 kal/100g)</option>
+                                        <option value="yogurt-59">Yogurt (59 kal/100ml)</option>
+                                        <option value="air-0">Air Putih (0 kal/100ml)</option>
+                                        <option value="teh-manis-35">Teh Manis (35 kal/100ml)</option>
+                                        <option value="kopi-2">Kopi (2 kal/100ml)</option>
+                                        <option value="jus-jeruk-45">Jus Jeruk (45 kal/100ml)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Jumlah (gram/ml)</label>
+                                    <input type="number" class="form-control" id="foodAmount" required min="1">
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div id="foodList"></div>
+                        
+                        <div class="total-calories">
+                            <p class="mb-2">Total Kalori Hari Ini</p>
+                            <h3 id="totalCalories">0</h3>
+                            <p>kalori</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meal Planner -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card-custom">
+                        <h4>
+                            <div class="icon-circle">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            Meal Planner
+                        </h4>
+                        <form id="mealPlanForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Jenis Kelamin</label>
+                                    <select class="form-select" id="gender" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option value="male">Pria</option>
+                                        <option value="female">Wanita</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Umur (tahun)</label>
+                                    <input type="number" class="form-control" id="age" required min="10" max="100">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Tinggi Badan (cm)</label>
+                                    <input type="number" class="form-control" id="height" required min="100" max="250">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Berat Badan (kg)</label>
+                                    <input type="number" class="form-control" id="weight" required min="30" max="200">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Aktivitas</label>
+                                    <select class="form-select" id="activity" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option value="1.2">Sangat Ringan (kantor)</option>
+                                        <option value="1.375">Ringan (olahraga 1-2x/minggu)</option>
+                                        <option value="1.55">Sedang (olahraga 3-4x/minggu)</option>
+                                        <option value="1.725">Berat (olahraga 5-6x/minggu)</option>
+                                        <option value="1.9">Sangat Berat (atlet)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Tujuan</label>
+                                    <select class="form-select" id="goal" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option value="cutting">Cutting (Turun BB)</option>
+                                        <option value="maintenance">Maintenance</option>
+                                        <option value="bulking">Bulking (Naik BB)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-calculator me-2"></i>Hitung Kebutuhan Kalori
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div id="mealPlanResult"></div>
+                    </div>
+                </div>
+
+                <!-- Rekomendasi Olahraga -->
+                <div class="col-12">
+                    <div class="card-custom">
+                        <h4>
+                            <div class="icon-circle">
+                                <i class="fas fa-running"></i>
+                            </div>
+                            Rekomendasi Olahraga
+                        </h4>
+                        <p class="text-muted mb-4">Olahraga untuk membakar kalori harian Anda</p>
+                        <div class="row" id="exerciseList">
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-running"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Lari</h5>
+                                        <p>600-800 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-bicycle"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Bersepeda</h5>
+                                        <p>400-600 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-swimmer"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Berenang</h5>
+                                        <p>500-700 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-walking"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Jalan Cepat</h5>
+                                        <p>300-400 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-spa"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Yoga</h5>
+                                        <p>200-300 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-dumbbell"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Angkat Beban</h5>
+                                        <p>300-400 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-fire"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>HIIT</h5>
+                                        <p>700-900 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="exercise-card">
+                                    <div class="exercise-icon">
+                                        <i class="fas fa-music"></i>
+                                    </div>
+                                    <div class="exercise-info">
+                                        <h5>Zumba</h5>
+                                        <p>400-600 kal/jam</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // In-Memory Storage (Pengganti localStorage)
+        const memoryStorage = {
+            users: [],
+            currentUser: null,
+            foods: [],
+            rememberMe: false
+        };
+
+        // Utility Functions
+        function showAlert(elementId, message, type = 'danger') {
+            const alertDiv = document.getElementById(elementId);
+            alertDiv.innerHTML = `
+                <div class="alert alert-${type} alert-custom alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function hashPassword(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        }
+
+        // Page Navigation
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('forgotPasswordPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'flex';
+            document.getElementById('forgotPasswordPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('forgotPasswordPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('forgotPasswordPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            
+            // Update user name and date
+            document.getElementById('userName').textContent = memoryStorage.currentUser.name;
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID', options);
+            
+            renderFoodList();
+        }
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (!validateEmail(email)) {
+                showAlert('registerAlert', 'Email tidak valid!');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('registerAlert', 'Password minimal 6 karakter!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAlert('registerAlert', 'Password tidak cocok!');
+                return;
+            }
+            
+            // Check if email already exists
+            if (memoryStorage.users.find(u => u.email === email)) {
+                showAlert('registerAlert', 'Email sudah terdaftar!');
+                return;
+            }
+            
+            // Register user
+            const user = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: hashPassword(password)
+            };
+            
+            memoryStorage.users.push(user);
+            showAlert('registerAlert', 'Registrasi berhasil! Silakan login.', 'success');
+            
+            setTimeout(() => {
+                showLogin();
+            }, 2000);
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            if (!validateEmail(email)) {
+                showAlert('loginAlert', 'Email tidak valid!');
+                return;
+            }
+            
+            const user = memoryStorage.users.find(u => u.email === email && u.password === hashPassword(password));
+            
+            if (!user) {
+                showAlert('loginAlert', 'Email atau password salah!');
+                return;
+            }
+            
+            memoryStorage.currentUser = user;
+            memoryStorage.rememberMe = rememberMe;
+            
+            showDashboard();
+        });
+
+        // Forgot Password
+        document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('forgotEmail').value.trim();
+            
+            if (!validateEmail(email)) {
+                showAlert('forgotAlert', 'Email tidak valid!');
+                return;
+            }
+            
+            const user = memoryStorage.users.find(u => u.email === email);
+            
+            if (!user) {
+                showAlert('forgotAlert', 'Email tidak terdaftar!');
+                return;
+            }
+            
+            showAlert('forgotAlert', 'Link reset password telah dikirim ke email Anda! (Simulasi - data ada di memori)', 'success');
+        });
+
+        // Logout
+        function logout() {
+            memoryStorage.currentUser = null;
+            memoryStorage.foods = [];
+            showLogin();
+        }
+
+        // Food Tracker
+        document.getElementById('foodForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const select = document.getElementById('foodSelect');
+            const selectedOption = select.options[select.selectedIndex];
+            const foodData = selectedOption.value.split('-');
+            const foodName = selectedOption.text.split('(')[0].trim();
+            const caloriesPer100 = parseInt(foodData[1]);
+            const amount = parseInt(document.getElementById('foodAmount').value);
+            
+            const totalCalories = Math.round((caloriesPer100 * amount) / 100);
+            
+            const food = {
+                id: Date.now(),
+                name: foodName,
+                amount: amount,
+                calories: totalCalories
+            };
+            
+            memoryStorage.foods.push(food);
+            renderFoodList();
+            
+            this.reset();
+        });
+
+        function renderFoodList() {
+            const foodList = document.getElementById('foodList');
+            
+            if (memoryStorage.foods.length === 0) {
+                foodList.innerHTML = '<p class="text-muted text-center">Belum ada makanan yang ditambahkan</p>';
+            } else {
+                foodList.innerHTML = memoryStorage.foods.map(food => `
+                    <div class="food-item">
+                        <div class="food-info">
+                            <div class="food-name">${food.name}</div>
+                            <div class="food-details">${food.amount} gram/ml</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="food-calories">${food.calories} kal</div>
+                            <button class="btn-delete" onclick="deleteFood(${food.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            const total = memoryStorage.foods.reduce((sum, food) => sum + food.calories, 0);
+            document.getElementById('totalCalories').textContent = total;
+        }
+
+        function deleteFood(id) {
+            memoryStorage.foods = memoryStorage.foods.filter(f => f.id !== id);
+            renderFoodList();
+        }
+
+        // Meal Planner
+        document.getElementById('mealPlanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const gender = document.getElementById('gender').value;
+            const age = parseInt(document.getElementById('age').value);
+            const height = parseInt(document.getElementById('height').value);
+            const weight = parseInt(document.getElementById('weight').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.getElementById('goal').value;
+            
+            // Calculate BMR (Basal Metabolic Rate)
+            let bmr;
+            if (gender === 'male') {
+                bmr = 66 + (13.7 * weight) + (5 * height) - (6.8 * age);
+            } else {
+                bmr = 655 + (9.6 * weight) + (1.8 * height) - (4.7 * age);
+            }
+            
+            // Calculate TDEE (Total Daily Energy Expenditure)
+            const tdee = Math.round(bmr * activity);
+            
+            // Calculate target calories based on goal
+            let targetCalories, goalText;
+            if (goal === 'cutting') {
+                targetCalories = tdee - 500;
+                goalText = 'Cutting (Defisit 500 kal)';
+            } else if (goal === 'bulking') {
+                targetCalories = tdee + 500;
+                goalText = 'Bulking (Surplus 500 kal)';
+            } else {
+                targetCalories = tdee;
+                goalText = 'Maintenance';
+            }
+            
+            // Calculate macros (example: 40% carbs, 30% protein, 30% fat)
+            const protein = Math.round((targetCalories * 0.30) / 4);
+            const carbs = Math.round((targetCalories * 0.40) / 4);
+            const fats = Math.round((targetCalories * 0.30) / 9);
+            
+            const resultDiv = document.getElementById('mealPlanResult');
+            resultDiv.innerHTML = `
+                <div class="meal-plan-result">
+                    <h5 class="text-center mb-3" style="color: var(--primary-dark);">
+                        <i class="fas fa-chart-pie me-2"></i>Hasil Perhitungan
+                    </h5>
+                    <div class="stat-item">
+                        <span class="stat-label">Tujuan:</span>
+                        <span class="stat-value">${goalText}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">BMR (Metabolisme Dasar):</span>
+                        <span class="stat-value">${Math.round(bmr)} kal/hari</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">TDEE (Total Kebutuhan):</span>
+                        <span class="stat-value">${tdee} kal/hari</span>
+                    </div>
+                    <div class="stat-item" style="background: var(--accent-pink-lighter); padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <span class="stat-label" style="font-size: 1.1rem;">Target Kalori Harian:</span>
+                        <span class="stat-value" style="font-size: 1.3rem; color: var(--accent-pink);">${targetCalories} kal</span>
+                    </div>
+                    <h6 class="mt-4 mb-3" style="color: var(--primary-dark);">Rekomendasi Makro:</h6>
+                    <div class="stat-item">
+                        <span class="stat-label">Protein:</span>
+                        <span class="stat-value">${protein}g/hari</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Karbohidrat:</span>
+                        <span class="stat-value">${carbs}g/hari
